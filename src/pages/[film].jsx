@@ -1,9 +1,10 @@
 import { getMovieById } from "@/API/getMovieById";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { baseImagePath } from "@/service/baseImagePath";
 // import { Header } from "@/components/Header";
 import styled from "@emotion/styled";
 import { Header } from "@/components/Header";
+import { getFavorite, addFavorite, remove } from "./api/favorite";
 
 export async function getServerSideProps(context) {
   const data = await getMovieById({ id: context.query.film });
@@ -41,9 +42,43 @@ const FilmContainer = styled.div`
 `;
 
 export default function Films({ data }) {
+  const [favorite, setFavorite] = useState([])
+
+
   useEffect(() => {
+    (async () => {
+      try {
+        const user = window.localStorage.getItem("user");
+        if (!user) {
+          return
+        }
+        const userData = JSON.parse(user);
+        const fav = await getFavorite(userData.id);
+        setFavorite(fav);
+      } catch(err) {
+      console.log(err);
+      }
+    })();
     console.log(data);
   }, []);
+
+  const isFavorite = () => {
+    return favorite.some((item) => item === data.id)
+  };
+
+  const onAdd = async () => {
+    try {
+        const user = window.localStorage.getItem("user");
+        if (!user) {
+          return
+        }
+        const userData = JSON.parse(user);
+        await addFavorite(userData.id, data.id);
+        setFavorite((prev) => [...prev, data.id])
+    } catch(err) {
+      console.log(err);
+    }
+  }
   //poster_path
   return (
     <BackDrop imageUrl={baseImagePath + data.backdrop_path}>
@@ -60,6 +95,8 @@ export default function Films({ data }) {
             <img src={baseImagePath + data.poster_path} alt="" />
           </div>
         </div>
+        <button onClick={onAdd} disabled={isFavorite()}>Додати в улюблені</button>
+        <buttun disabled={!isFavorite()}>Видалити з улюблених</buttun>
       </FilmContainer>
     </BackDrop>
   );

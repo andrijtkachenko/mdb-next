@@ -1,4 +1,5 @@
 import pool from "./connection";
+
 export const createUser = async ({ login, password }) => {
   console.log(login, password);
   const connection = await pool.connect();

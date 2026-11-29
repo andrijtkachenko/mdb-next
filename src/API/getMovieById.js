@@ -11,6 +11,7 @@ export const getMovieById = async ({ id }) => {
     });
     return data.data;
   } catch (err) {
-    console.log(err);
+    console.error("getMovieById failed:", err);
+    throw err;
   }
 };

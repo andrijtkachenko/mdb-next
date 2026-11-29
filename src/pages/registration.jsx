@@ -12,6 +12,20 @@ export default function Registration() {
       console.log(user);
     } catch (err) {
       console.log(err);
+          const onSubmit = async (event) => {
+        event.preventDefault();
+        console.log(login, password)
+            try {
+              const user = await loginUserClient({ login, password });
+              window.localStorage.setItem("user", JSON.stringify(user))
+              router.replace("/")
+              console.log(user);
+            } catch (err) {
+              console.log(err);
+            }
+          };
+    
+
     }
   };
    return (
